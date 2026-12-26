@@ -1,0 +1,34 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-26T09:22:01.328+08:00  INFO 11016 --- [video-z] [           main] com.videoz.VideoZApplication             : Starting VideoZApplication v1.0.0 using Java 25.0.5.1 with PID 11016 (D:\MyProject\Video_Z\target\video-z-1.0.0.jar started by Administrator in D:\MyProject\Video_Z)
+2026-12-26T09:22:01.329+08:00  INFO 11016 --- [video-z] [           main] com.videoz.VideoZApplication             : The following 1 profile is active: "dev"
+2026-12-26T09:22:01.725+08:00  INFO 11016 --- [video-z] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-26T09:22:01.727+08:00  INFO 11016 --- [video-z] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-26T09:22:01.741+08:00  INFO 11016 --- [video-z] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 0 Redis repository interfaces.
+2026-12-26T09:22:02.067+08:00  INFO 11016 --- [video-z] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-26T09:22:02.075+08:00  INFO 11016 --- [video-z] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-26T09:22:02.075+08:00  INFO 11016 --- [video-z] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-26T09:22:02.096+08:00  INFO 11016 --- [video-z] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-26T09:22:02.097+08:00  INFO 11016 --- [video-z] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 738 ms
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+Get /172.21.144.1 network interface 
+Get network interface info: name:ethernet_32775 (Hyper-V Virtual Ethernet Adapter)
+Initialization Sequence datacenterId:6 workerId:31
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.9 
+2026-12-26T09:22:02.900+08:00  INFO 11016 --- [video-z] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-26T09:22:02.905+08:00  INFO 11016 --- [video-z] [           main] com.videoz.VideoZApplication             : Started VideoZApplication in 1.809 seconds (process running for 2.038)
+2026-12-26T09:22:38.633+08:00  INFO 11016 --- [video-z] [nio-8080-exec-7] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-26T09:22:38.633+08:00  INFO 11016 --- [video-z] [nio-8080-exec-7] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-26T09:22:38.634+08:00  INFO 11016 --- [video-z] [nio-8080-exec-7] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-26T09:22:38.811+08:00  INFO 11016 --- [video-z] [io-8080-exec-10] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 131 ms
