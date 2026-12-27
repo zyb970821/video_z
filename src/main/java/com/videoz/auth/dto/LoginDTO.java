@@ -16,9 +16,9 @@ import lombok.Data;
 @Data
 public class LoginDTO {
 
-    @NotBlank(message = "账号不能为空")
+    @NotBlank(message = "Username cannot be empty")
     private String username;
 
-    @NotBlank(message = "密码不能为空")
+    @NotBlank(message = "Password cannot be empty")
     private String password;
 }

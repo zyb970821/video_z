@@ -19,6 +19,6 @@ public class UserUpdateDTO {
 
     private Integer gender;
 
-    @Size(max = 100, message = "个性签名不能超过100字")
+    @Size(max = 100, message = "Signature must not exceed 100 characters")
     private String signature;
 }

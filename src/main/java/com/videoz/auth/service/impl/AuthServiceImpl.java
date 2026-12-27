@@ -62,29 +62,38 @@ public class AuthServiceImpl implements AuthService {
      * 注册逻辑：
      * 1. 校验两次密码一致
      * 2. 检查用户名是否已被占用
-     * 3. 组装字段、密码加密后保存用户
+     * 3. 检查邮箱是否已被使用（邮箱非必填，只有填了才校验）
+     * 4. 组装字段、密码加密后保存用户
      */
     @Override
     public void register(RegisterDTO dto) {
-        // 两次密码一致性校验：DTO 的 @Pattern 只能校验格式，无法比较两个字段是否相等
+        // 1. 两次密码一致性校验：DTO 的 @Pattern 只能校验格式，无法比较两个字段是否相等
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
             throw new BusinessException("两次输入的密码不一致");
         }
-        // selectCount：统计符合条件的记录数，用于判断用户名是否已存在
+        // 2. 校验用户名是否已存在
         Long count = userMapper.selectCount(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, dto.getUsername()));
         if (count > 0) {
-            throw new BusinessException("用户名已存在");
+            throw new BusinessException("用户已存在");
         }
+        // 3. 校验邮箱是否已被使用（邮箱非必填，只有填了才查重）
+        if (StringUtils.hasText(dto.getEmail())) {
+            Long emailCount = userMapper.selectCount(new LambdaQueryWrapper<User>()
+                    .eq(User::getEmail, dto.getEmail()));
+            if (emailCount > 0) {
+                throw new BusinessException("邮箱已使用");
+            }
+        }
+        // 4. 组装 User 实体并保存；可空字段空串统一转 null
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));   // BCrypt 加密后存储
-        user.setNickname(dto.getNickname());
-        user.setPhone(dto.getPhone());
-        // 邮箱非必填：空串统一存 null，避免存进空字符串
+        user.setNickname(StringUtils.hasText(dto.getNickname()) ? dto.getNickname() : null);
+        user.setPhone(StringUtils.hasText(dto.getPhone()) ? dto.getPhone() : null);
         user.setEmail(StringUtils.hasText(dto.getEmail()) ? dto.getEmail() : null);
         user.setGender(dto.getGender());
-        user.setSignature(dto.getSignature());
+        user.setSignature(StringUtils.hasText(dto.getSignature()) ? dto.getSignature() : null);
         user.setBirthday(dto.getBirthday());
         // insert：MyBatis-Plus 自动生成 INSERT 语句；id、createTime 等公共字段由框架自动填充
         userMapper.insert(user);

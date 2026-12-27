@@ -37,13 +37,13 @@ public class GlobalExceptionHandler {
     /**
      * 处理参数校验异常（@RequestBody + @Valid 校验失败时抛出）。
      * 例如注册时用户名长度不符合 @Size 限制，就会进入这里。
-     * 取出第一条错误信息返回给前端，避免抛出一大堆难以阅读的英文错误。
+     * 只返回第一条错误信息，不拼接字段名，避免一次抛出一大堆错误。
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Result<Void> handleValid(MethodArgumentNotValidException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
                 .findFirst()                                   // 只取第一个错误字段
-                .map(f -> f.getField() + ": " + f.getDefaultMessage())
+                .map(f -> f.getDefaultMessage())
                 .orElse(ResultCode.PARAM_ERROR.getMessage());
         return Result.fail(ResultCode.PARAM_ERROR.getCode(), msg);
     }
