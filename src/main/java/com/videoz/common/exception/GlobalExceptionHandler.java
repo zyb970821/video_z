@@ -11,15 +11,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * 全局异常处理器。
  *
- * <h3>@RestControllerAdvice 的作用</h3>
+ * @RestControllerAdvice 的作用
  * 它是 @ControllerAdvice + @ResponseBody 的组合：
- * <ul>
- *   <li>@ControllerAdvice —— 拦截所有 Controller 抛出的异常</li>
- *   <li>@ResponseBody —— 返回值自动序列化为 JSON 写入响应体</li>
- * </ul>
+ * - @ControllerAdvice —— 拦截所有 Controller 抛出的异常
+ * - @ResponseBody —— 返回值自动序列化为 JSON 写入响应体
  * 这样 Controller 里就不用写任何 try/catch，异常统一在这里处理并转成 Result 返回。
  *
- * <h3>异常处理流程</h3>
+ * 异常处理流程
  * Controller 抛异常 -> 由本类中匹配的 @ExceptionHandler 方法处理 -> 返回统一格式 Result。
  */
 @Slf4j   // Lombok：自动生成 log 日志对象

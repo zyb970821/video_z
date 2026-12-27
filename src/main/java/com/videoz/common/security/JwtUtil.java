@@ -17,18 +17,16 @@ import java.util.Date;
 /**
  * JWT 工具类：负责 Token 的生成、解析、校验。
  *
- * <h3>什么是 JWT？</h3>
+ * 什么是 JWT？
  * JWT（Json Web Token）是一种无状态的认证方式。登录成功后服务端颁发一个 Token 给客户端，
- * 之后客户端每次请求都带上它，服务端校验 Token 即可确认身份，<b>服务端不需要保存会话</b>，
+ * 之后客户端每次请求都带上它，服务端校验 Token 即可确认身份，服务端不需要保存会话，
  * 特别适合 App + Web 多端同时使用的场景。
  *
- * <p>一个 JWT 由三部分组成，用「点」连接：<b>header.payload.signature</b>
- * <ul>
- *   <li>header —— 声明签名算法（这里是 HS256）</li>
- *   <li>payload —— 载荷，存放业务数据（这里存了用户 ID 作为 subject）</li>
- *   <li>signature —— 用密钥对前两部分做签名，防止被篡改</li>
- * </ul>
- * 注意：payload 只是 Base64 编码，任何人都能解开看，所以<b>不要把密码等敏感信息放进 Token</b>。
+ * 一个 JWT 由三部分组成，用「点」连接：header.payload.signature
+ * - header —— 声明签名算法（这里是 HS256）
+ * - payload —— 载荷，存放业务数据（这里存了用户 ID 作为 subject）
+ * - signature —— 用密钥对前两部分做签名，防止被篡改
+ * 注意：payload 只是 Base64 编码，任何人都能解开看，所以不要把密码等敏感信息放进 Token。
  */
 @Component   // 注册为 Spring Bean，供拦截器、登录服务注入使用
 public class JwtUtil {

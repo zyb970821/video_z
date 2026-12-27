@@ -15,19 +15,17 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 认证接口层（Controller）。
  *
- * <h3>Controller 的职责（重要！）</h3>
- * Controller 只负责三件事：<b>接收参数 → 调用 Service → 返回结果</b>，
+ * Controller 的职责（重要！）
+ * Controller 只负责三件事：接收参数 → 调用 Service → 返回结果，
  * 不写任何业务逻辑（业务在 Service 层），这样才能做到分层清晰、各司其职。
  *
- * <h3>用到的注解</h3>
- * <ul>
- *   <li>@RestController —— @Controller + @ResponseBody：方法返回值直接序列化成 JSON 返回，
- *       而不是跳转到某个页面（前后端分离项目都用它）</li>
- *   <li>@RequestMapping("/auth") —— 类级别的路径前缀，下面所有接口都在 /auth 下</li>
- *   <li>@PostMapping("/login") —— 只处理 POST 请求，完整路径 = /auth/login</li>
- *   <li>@RequestBody —— 把请求体里的 JSON 自动反序列化成 LoginDTO 对象</li>
- *   <li>@Valid —— 触发 LoginDTO 里声明的参数校验（@NotBlank 等）</li>
- * </ul>
+ * 用到的注解
+ * - @RestController —— @Controller + @ResponseBody：方法返回值直接序列化成 JSON 返回，
+ *   而不是跳转到某个页面（前后端分离项目都用它）
+ * - @RequestMapping("/auth") —— 类级别的路径前缀，下面所有接口都在 /auth 下
+ * - @PostMapping("/login") —— 只处理 POST 请求，完整路径 = /auth/login
+ * - @RequestBody —— 把请求体里的 JSON 自动反序列化成 LoginDTO 对象
+ * - @Valid —— 触发 LoginDTO 里声明的参数校验（@NotBlank 等）
  */
 @RestController
 @RequestMapping("/auth")

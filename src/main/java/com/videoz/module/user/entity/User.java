@@ -7,21 +7,21 @@ import com.videoz.common.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDate;
+
 /**
  * 用户实体（Entity / DO），与数据库 user 表一一对应。
  *
- * <h3>Entity 的定位</h3>
+ * Entity 的定位
  * Entity 是「数据库表在 Java 里的映射」，一个类对应一张表，一个字段对应一列。
- * 它只负责和数据库打交道，<b>不直接暴露给前端</b>（因为里面有 password 等敏感字段）。
+ * 它只负责和数据库打交道，不直接暴露给前端（因为里面有 password 等敏感字段）。
  *
- * <h3>注解说明</h3>
- * <ul>
- *   <li>@TableName("user") —— 指定映射的表名（默认会把类名转下划线 user 也可以匹配，显式写更清晰）</li>
- *   <li>@Data —— 生成 getter/setter</li>
- *   <li>@EqualsAndHashCode(callSuper = true) —— 生成 equals/hashCode 时把父类字段也算进去</li>
- * </ul>
+ * 注解说明
+ * - @TableName("user") —— 指定映射的表名（默认会把类名转下划线 user 也可以匹配，显式写更清晰）
+ * - @Data —— 生成 getter/setter
+ * - @EqualsAndHashCode(callSuper = true) —— 生成 equals/hashCode 时把父类字段也算进去
  *
- * <p>id、createTime、updateTime、deleted 四个公共字段继承自 BaseEntity，这里只写业务字段。
+ * id、createTime、updateTime、deleted 四个公共字段继承自 BaseEntity，这里只写业务字段。
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -39,6 +39,9 @@ public class User extends BaseEntity {
 
     /** 邮箱 */
     private String email;
+
+    /** 生日 */
+    private LocalDate birthday;
 
     /** 头像图片地址 */
     private String avatar;

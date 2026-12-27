@@ -10,15 +10,14 @@ import com.videoz.common.security.JwtUtil;
 import com.videoz.module.user.entity.User;
 import com.videoz.module.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
-
-import java.nio.charset.StandardCharsets;
+import org.springframework.util.StringUtils;
 
 /**
  * 认证服务实现类，承载具体的登录/注册业务逻辑。
  *
- * <h3>依赖注入说明</h3>
+ * 依赖注入说明
  * 类上标注 @Service 表示这是一个业务层 Bean，交给 Spring 管理。
  * 字段上用 @RequiredArgsConstructor + final 修饰，Lombok 会生成「含所有 final 字段的构造器」，
  * Spring 发现只有一个构造器时，会自动用它完成依赖注入（无需再写 @Autowired）。
@@ -30,6 +29,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserMapper userMapper;   // 操作数据库的用户 Mapper
     private final JwtUtil jwtUtil;         // 生成 Token 的工具
+    private final BCryptPasswordEncoder passwordEncoder;   // 密码加密/校验
 
     /**
      * 登录逻辑，分三步：
@@ -42,14 +42,12 @@ public class AuthServiceImpl implements AuthService {
         // LambdaQueryWrapper：MyBatis-Plus 提供的条件构造器，用 Lambda 表达式写查询条件，
         // 好处是字段名用 User::getUsername 这种「方法引用」表示，字段改名时编译器能检查出来，避免手写字符串出错。
         // eq=等于，or() 后面的条件与前一个条件是「或」关系。
-        User user = userMapper.selectOne(new LambdaQueryWrapper<User>()
-                .eq(User::getUsername, dto.getUsername())
-                .or()
-                .eq(User::getPhone, dto.get()));
+        User user = userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getUsername, dto.getUsername()));
         if (user == null) {
             throw new BusinessException("账号不存在");   // 业务异常，交给全局异常处理器
         }
-        if (!user.getPassword().equals(encrypt(dto.getPassword()))) {
+        // BCrypt 每次加密结果都不同，必须用 matches 比对，不能 equals
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             throw new BusinessException("密码错误");
         }
         String token = jwtUtil.generateToken(user.getId());
@@ -62,11 +60,16 @@ public class AuthServiceImpl implements AuthService {
 
     /**
      * 注册逻辑：
-     * 1. 检查用户名是否已被占用
-     * 2. 密码加密后保存用户
+     * 1. 校验两次密码一致
+     * 2. 检查用户名是否已被占用
+     * 3. 组装字段、密码加密后保存用户
      */
     @Override
     public void register(RegisterDTO dto) {
+        // 两次密码一致性校验：DTO 的 @Pattern 只能校验格式，无法比较两个字段是否相等
+        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+            throw new BusinessException("两次输入的密码不一致");
+        }
         // selectCount：统计符合条件的记录数，用于判断用户名是否已存在
         Long count = userMapper.selectCount(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, dto.getUsername()));
@@ -75,18 +78,15 @@ public class AuthServiceImpl implements AuthService {
         }
         User user = new User();
         user.setUsername(dto.getUsername());
-        user.setPassword(encrypt(dto.getPassword()));   // 密码绝不存明文，必须加密
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));   // BCrypt 加密后存储
+        user.setNickname(dto.getNickname());
         user.setPhone(dto.getPhone());
-        user.setEmail(dto.getEmail());
+        // 邮箱非必填：空串统一存 null，避免存进空字符串
+        user.setEmail(StringUtils.hasText(dto.getEmail()) ? dto.getEmail() : null);
+        user.setGender(dto.getGender());
+        user.setSignature(dto.getSignature());
+        user.setBirthday(dto.getBirthday());
         // insert：MyBatis-Plus 自动生成 INSERT 语句；id、createTime 等公共字段由框架自动填充
         userMapper.insert(user);
-    }
-
-    /**
-     * 密码加密（MD5）。
-     * ⚠️ MD5 已不够安全，这里仅作学习示例；生产环境请改用 BCrypt（Spring Security 提供）。
-     */
-    private String encrypt(String raw) {
-        return DigestUtils.md5DigestAsHex(raw.getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 统一状态码枚举。
  *
- * <p>为什么需要它？前后端约定一套固定的 code，前端根据 code 判断请求是否成功，
+ * 为什么需要它？前后端约定一套固定的 code，前端根据 code 判断请求是否成功，
  * 而不是靠解析 message 字符串。这样 App 和 Web 两端的处理逻辑一致。
  */
 @Getter

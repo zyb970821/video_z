@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * Web 配置类：注册拦截器 + 配置跨域。
  *
- * <p>实现 WebMvcConfigurer 接口，可以自定义 Spring MVC 的各种行为（拦截器、跨域、静态资源映射、参数解析等），
+ * 实现 WebMvcConfigurer 接口，可以自定义 Spring MVC 的各种行为（拦截器、跨域、静态资源映射、参数解析等），
  * 而不需要写 XML 配置。
  */
 @Configuration
@@ -21,10 +21,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     /**
      * 注册登录拦截器。
-     * <ul>
-     *   <li>addPathPatterns("/**") —— 拦截所有路径</li>
-     *   <li>excludePathPatterns(...) —— 排除不需要登录态的路径（登录/注册接口、接口文档等）</li>
-     * </ul>
+     * - addPathPatterns("/**") —— 拦截所有路径
+     * - excludePathPatterns(...) —— 排除不需要登录态的路径（登录/注册接口、接口文档等）
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

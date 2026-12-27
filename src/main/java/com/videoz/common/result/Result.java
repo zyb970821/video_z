@@ -7,14 +7,12 @@ import java.io.Serializable;
 /**
  * 统一返回结果包装类（泛型 T 表示返回的数据类型）。
  *
- * <p>所有 Controller 的接口都返回 Result 对象，格式固定为：{ code, message, data }。
- * <p>好处：
- * <ol>
- *   <li>前端只需要写一套解析逻辑，App 和 Web 通用</li>
- *   <li>配合全局异常处理器，异常也统一转成这个结构，避免各种乱七八糟的返回</li>
- * </ol>
+ * 所有 Controller 的接口都返回 Result 对象，格式固定为：{ code, message, data }。
+ * 好处：
+ * 1. 前端只需要写一套解析逻辑，App 和 Web 通用
+ * 2. 配合全局异常处理器，异常也统一转成这个结构，避免各种乱七八糟的返回
  *
- * <p>实现 Serializable 是为了方便后续可能出现的 RPC 调用 / 缓存序列化。
+ * 实现 Serializable 是为了方便后续可能出现的 RPC 调用 / 缓存序列化。
  */
 @Data   // Lombok：自动生成 getter/setter/toString/equals/hashCode
 public class Result<T> implements Serializable {

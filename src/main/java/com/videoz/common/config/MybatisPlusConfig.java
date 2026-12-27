@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * MyBatis-Plus 配置类。
  *
- * <p>MyBatis-Plus 的分页、乐观锁等功能都是通过「插件」实现的。
+ * MyBatis-Plus 的分页、乐观锁等功能都是通过「插件」实现的。
  * 这里配置的是分页插件：注册 PaginationInnerInterceptor，并指定数据库类型为 MySQL，
  * 之后使用 Page 对象调用 Mapper 时，MyBatis-Plus 会自动在 SQL 末尾拼接 LIMIT 实现物理分页。
  */

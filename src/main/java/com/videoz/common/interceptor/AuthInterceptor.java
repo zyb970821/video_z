@@ -11,18 +11,16 @@ import org.springframework.web.servlet.HandlerInterceptor;
 /**
  * 登录拦截器：在每个请求进入 Controller 之前，解析请求头里的 Token，把用户 ID 写入 UserContext。
  *
- * <h3>拦截器（Interceptor）是什么？</h3>
+ * 拦截器（Interceptor）是什么？
  * 它是 Spring MVC 的组件，作用类似于 Servlet 的 Filter，可以在请求到达 Controller 之前、
  * 以及响应返回之前插入自定义逻辑。这里用它做登录态的统一处理。
  *
- * <p>执行时机：
- * <ul>
- *   <li>preHandle —— Controller 执行前</li>
- *   <li>postHandle —— Controller 执行后、视图渲染前</li>
- *   <li>afterCompletion —— 整个请求结束后（无论是否抛异常都会执行）</li>
- * </ul>
+ * 执行时机：
+ * - preHandle —— Controller 执行前
+ * - postHandle —— Controller 执行后、视图渲染前
+ * - afterCompletion —— 整个请求结束后（无论是否抛异常都会执行）
  *
- * <p>本拦截器只是「尝试解析」Token：能解析就写入 UserContext，不能就保持为空。
+ * 本拦截器只是「尝试解析」Token：能解析就写入 UserContext，不能就保持为空。
  * 至于哪些接口需要强制登录，由具体 Controller/Service 判断 UserContext.getUserId() 是否为 null。
  */
 @Component

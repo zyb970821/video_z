@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Redis 常用操作封装。
  *
- * <p>把常用的 set/get/delete 等方法封装起来，业务代码不用直接操作 RedisTemplate，
+ * 把常用的 set/get/delete 等方法封装起来，业务代码不用直接操作 RedisTemplate，
  * 调用更简洁、语义更清晰。后续可继续补充 list/hash/set 等数据结构的封装。
  */
 @Component

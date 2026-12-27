@@ -16,13 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 用户接口层。
  *
- * <p>RESTful 风格说明（用不同的 HTTP 方法表达不同操作）：
- * <ul>
- *   <li>GET —— 查询（查用户信息）</li>
- *   <li>POST —— 新增（注册）</li>
- *   <li>PUT —— 整体更新（修改资料）</li>
- *   <li>DELETE —— 删除</li>
- * </ul>
+ * RESTful 风格说明（用不同的 HTTP 方法表达不同操作）：
+ * - GET —— 查询（查用户信息）
+ * - POST —— 新增（注册）
+ * - PUT —— 整体更新（修改资料）
+ * - DELETE —— 删除
  */
 @RestController
 @RequestMapping("/user")
