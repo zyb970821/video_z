@@ -1,5 +1,6 @@
 package com.videoz.auth.vo;
 
+import com.videoz.module.user.vo.UserVO;
 import lombok.Builder;
 import lombok.Data;
 
@@ -20,8 +21,6 @@ public class LoginVO {
     private String token;
     /** refresh token（走 Cookie，前端不存） */
     private String refreshToken;
-    /** 用户 ID */
-    private Long userId;
-    /** 用户名 */
-    private String username;
+    /** 用户信息 */
+    private UserVO userInfo;
 }

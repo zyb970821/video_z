@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.videoz</groupId>
-    <artifactId>video-z</artifactId>
+    <artifactId>video-share-backend</artifactId>
     <version>1.0.0</version>
-    <name>video-z</name>
-    <description>视频网站后端服务（手机端 + Web 端）</description>
+    <name>video-share-backend</name>
+    <description>视频分享社区后端服务（手机端 + Web 端）</description>
 
     <properties>
         <java.version>17</java.version>

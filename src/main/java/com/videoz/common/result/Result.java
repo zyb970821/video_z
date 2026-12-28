@@ -38,6 +38,15 @@ public class Result<T> implements Serializable {
         return r;
     }
 
+    /** 成功（携带数据，使用预定义状态码，如刷新成功） */
+    public static <T> Result<T> success(ResultCode resultCode, T data) {
+        Result<T> r = new Result<>();
+        r.code = resultCode.getCode();
+        r.message = resultCode.getMessage();
+        r.data = data;
+        return r;
+    }
+
     /** 失败（自定义提示信息） */
     public static <T> Result<T> fail(String message) {
         return fail(ResultCode.FAIL.getCode(), message);

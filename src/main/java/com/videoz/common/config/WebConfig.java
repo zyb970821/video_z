@@ -29,7 +29,9 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns(
-                        "/auth/**",          // 登录、注册接口无需登录态
+                        "/auth/login",
+                        "/auth/register",
+                        "/auth/refresh",          // 登录、注册接口无需登录态
                         "/doc.html",         // Knife4j 接口文档页面
                         "/webjars/**",       // Knife4j 静态资源
                         "/swagger-ui/**",

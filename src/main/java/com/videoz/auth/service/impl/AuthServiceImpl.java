@@ -6,12 +6,17 @@ import com.videoz.auth.dto.RegisterDTO;
 import com.videoz.auth.service.AuthService;
 import com.videoz.auth.vo.LoginVO;
 import com.videoz.common.exception.BusinessException;
+import com.videoz.common.result.ResultCode;
 import com.videoz.common.security.JwtUtil;
 import com.videoz.common.util.RedisUtil;
 import com.videoz.common.util.Sha256Util;
 import com.videoz.module.user.entity.User;
 import com.videoz.module.user.mapper.UserMapper;
+import com.videoz.module.user.service.UserService;
+import com.videoz.module.user.vo.UserVO;
+import io.jsonwebtoken.ExpiredJwtException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -29,13 +34,14 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthServiceImpl implements AuthService {
 
     private final UserMapper userMapper;   // 操作数据库的用户 Mapper
     private final JwtUtil jwtUtil;         // 生成 Token 的工具
     private final BCryptPasswordEncoder passwordEncoder;   // 密码加密/校验
     private final RedisUtil redisUtil;
-
+    private final UserService userService;
     /**
      * 登录逻辑，分三步：
      * 1. 按账号（支持用户名或手机号）查用户
@@ -57,13 +63,12 @@ public class AuthServiceImpl implements AuthService {
         }
         String accessToken = jwtUtil.generateAccessToken(user.getId());
         String refreshToken = jwtUtil.generateRefreshToken(user.getId());
-        redisUtil.set("refresh:" + user.getId(), Sha256Util.hash(refreshToken), 7, TimeUnit.DAYS);
-        return LoginVO.builder()
-                .token(accessToken)
-                .refreshToken(refreshToken)
-                .userId(user.getId())
-                .username(user.getUsername())
-                .build();
+        try {
+            redisUtil.set("refresh:" + user.getId(), Sha256Util.hash(refreshToken), 7, TimeUnit.DAYS);
+        } catch (Exception e) {
+            log.warn("redis set refresh token error,userId:{}", user.getId(), e);
+        }
+        return buildLoginVO(user.getId(), accessToken, refreshToken);
     }
 
     /**
@@ -109,18 +114,66 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginVO refresh(String refreshToken) {
-        Long userId = jwtUtil.getUserIdFromRefreshToken(refreshToken);
-        String redisRefreshToken = (String) redisUtil.get("refresh:" + userId);
-        if (!Sha256Util.hash(refreshToken).equals(redisRefreshToken)) {
-            throw new BusinessException("refresh token 不正确,请重新登陆");
+        // 1. 解析 refresh token：验签 + 校验 type=refresh + 校验是否过期
+        Long userId;
+        try {
+            userId = jwtUtil.getUserIdFromRefreshToken(refreshToken);
+        } catch (ExpiredJwtException e) {
+            // JWT 已过期
+            throw new BusinessException(ResultCode.REFRESH_TOKEN_EXPIRED);
+        } catch (Exception e) {
+            // 签名错误 / 类型不匹配 / 格式错误等
+            throw new BusinessException(ResultCode.REFRESH_TOKEN_INVALID);
         }
+
+        // 2. 查 Redis 白名单，比对哈希
+        String savedHash;
+        try {
+            savedHash = (String) redisUtil.get("refresh:" + userId);
+        } catch (Exception e) {
+            log.error("刷新失败, 读取 Redis 异常, userId={}", userId, e);
+            throw new BusinessException(ResultCode.REFRESH_FAIL);
+        }
+        if (savedHash == null) {
+            // 服务端已无记录：已过期或已登出
+            log.info("refresh token 已过期, userId={}", userId);
+            throw new BusinessException(ResultCode.REFRESH_TOKEN_EXPIRED);
+        }
+        if (!Sha256Util.hash(refreshToken).equals(savedHash)) {
+            // 哈希对不上 → 被轮换掉的旧 token 重放，疑似盗用，吊销整个会话
+            log.warn("检测到 refresh token 重放，疑似盗用, userId={}", userId);
+            redisUtil.delete("refresh:" + userId);
+            throw new BusinessException(ResultCode.REFRESH_TOKEN_INVALID);
+        }
+
+        // 3. 轮换：签发新 access + refresh，并覆盖白名单
         String newAccessToken = jwtUtil.generateAccessToken(userId);
         String newRefreshToken = jwtUtil.generateRefreshToken(userId);
-        redisUtil.set("refresh:" + userId, Sha256Util.hash(newRefreshToken), 7, TimeUnit.DAYS);
+        try {
+            redisUtil.set("refresh:" + userId, Sha256Util.hash(newRefreshToken), 7, TimeUnit.DAYS);
+        } catch (Exception e) {
+            log.error("刷新失败, redis set 异常, userId={}", userId, e);
+            throw new BusinessException(ResultCode.REFRESH_FAIL);
+        }
+        return buildLoginVO(userId, newAccessToken, newRefreshToken);
+    }
+
+    @Override
+    public void logout(Long userId) {
+        try {
+            redisUtil.delete("refresh:" + userId);
+        } catch (Exception e) {
+            log.warn("登出销毁 refresh token 失败, userId={}", userId, e);
+        }
+    }
+
+    /*构建LoginVO*/
+    private LoginVO buildLoginVO(Long userId, String accessToken, String refreshToken) {
+        UserVO userVO = userService.getUserById(userId);   // 复用 UserService 查用户信息
         return LoginVO.builder()
-                .token(newAccessToken)
-                .refreshToken(newRefreshToken)
-                .userId(userId)
+                .token(accessToken)
+                .refreshToken(refreshToken)
+                .userInfo(userVO)
                 .build();
     }
 }

@@ -6,11 +6,13 @@ import com.videoz.auth.service.AuthService;
 import com.videoz.auth.vo.LoginVO;
 import com.videoz.common.exception.BusinessException;
 import com.videoz.common.result.Result;
+import com.videoz.common.result.ResultCode;
 import com.videoz.common.util.CookieUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import com.videoz.common.context.UserContext;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -51,11 +53,22 @@ public class AuthController {
     @PostMapping("/refresh")
     public Result<LoginVO> refresh(HttpServletRequest request, HttpServletResponse response) {
         String refreshToken = CookieUtil.getRefreshCookie(request);
-        if(refreshToken == null || refreshToken.isBlank()){
-            throw new BusinessException("未登录，请重新登录再试。");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new BusinessException(ResultCode.REFRESH_TOKEN_INVALID);
         }
         LoginVO vo = authService.refresh(refreshToken);
         CookieUtil.addRefreshCookie(response, vo.getRefreshToken());
-        return Result.success(vo);
+        return Result.success(ResultCode.REFRESH_SUCCESS, vo);
     }
+
+    @PostMapping("/logout")
+    public Result<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+       Long userId = UserContext.getUserId();
+        if (userId != null) {
+            authService.logout(userId);   // 吊销 refresh 会话
+        }
+       CookieUtil.clearRefreshCookie(response);
+       return Result.success();
+    }
+
 }

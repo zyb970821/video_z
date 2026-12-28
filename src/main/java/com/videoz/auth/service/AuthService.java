@@ -23,4 +23,7 @@ public interface AuthService {
 
     /** 刷新：用户登录状态持久化 */
     LoginVO refresh(String refreshToken);
+
+    /** 退出登录 */
+    void logout(Long userId);
 }
