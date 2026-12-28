@@ -18,6 +18,8 @@ public class LoginVO {
 
     /** 登录凭证，后续请求放在 Authorization 请求头里 */
     private String token;
+    /** refresh token（走 Cookie，前端不存） */
+    private String refreshToken;
     /** 用户 ID */
     private Long userId;
     /** 用户名 */

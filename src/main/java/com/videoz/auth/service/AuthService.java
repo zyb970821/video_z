@@ -20,4 +20,7 @@ public interface AuthService {
 
     /** 注册：创建新用户 */
     void register(RegisterDTO dto);
+
+    /** 刷新：用户登录状态持久化 */
+    LoginVO refresh(String refreshToken);
 }

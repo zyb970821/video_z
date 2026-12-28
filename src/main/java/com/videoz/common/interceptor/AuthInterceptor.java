@@ -33,7 +33,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         String token = jwtUtil.resolveToken(request);       // 1. 从请求头取出 Token
         if (token != null && jwtUtil.validateToken(token)) { // 2. 校验是否合法
-            UserContext.setUserId(jwtUtil.getUserId(token)); // 3. 合法则把用户 ID 存入上下文
+            UserContext.setUserId(jwtUtil.getUserIdFromAccessToken(token)); // 3. 合法则把用户 ID 存入上下文
         }
         return true;   // 返回 true 表示放行，继续后续流程
     }

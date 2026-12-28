@@ -31,8 +31,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @MapperScan("com.videoz.**.mapper")
 public class VideoZApplication {
 
+
     public static void main(String[] args) {
+
+
         // 这行代码会：启动内嵌的 Tomcat 服务器 -> 创建 Spring 容器 -> 加载所有 Bean -> 等待请求
         SpringApplication.run(VideoZApplication.class, args);
+
+
     }
 }

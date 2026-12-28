@@ -7,12 +7,16 @@ import com.videoz.auth.service.AuthService;
 import com.videoz.auth.vo.LoginVO;
 import com.videoz.common.exception.BusinessException;
 import com.videoz.common.security.JwtUtil;
+import com.videoz.common.util.RedisUtil;
+import com.videoz.common.util.Sha256Util;
 import com.videoz.module.user.entity.User;
 import com.videoz.module.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 认证服务实现类，承载具体的登录/注册业务逻辑。
@@ -30,6 +34,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;   // 操作数据库的用户 Mapper
     private final JwtUtil jwtUtil;         // 生成 Token 的工具
     private final BCryptPasswordEncoder passwordEncoder;   // 密码加密/校验
+    private final RedisUtil redisUtil;
 
     /**
      * 登录逻辑，分三步：
@@ -50,9 +55,12 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             throw new BusinessException("密码错误");
         }
-        String token = jwtUtil.generateToken(user.getId());
+        String accessToken = jwtUtil.generateAccessToken(user.getId());
+        String refreshToken = jwtUtil.generateRefreshToken(user.getId());
+        redisUtil.set("refresh:" + user.getId(), Sha256Util.hash(refreshToken), 7, TimeUnit.DAYS);
         return LoginVO.builder()
-                .token(token)
+                .token(accessToken)
+                .refreshToken(refreshToken)
                 .userId(user.getId())
                 .username(user.getUsername())
                 .build();
@@ -97,5 +105,22 @@ public class AuthServiceImpl implements AuthService {
         user.setBirthday(dto.getBirthday());
         // insert：MyBatis-Plus 自动生成 INSERT 语句；id、createTime 等公共字段由框架自动填充
         userMapper.insert(user);
+    }
+
+    @Override
+    public LoginVO refresh(String refreshToken) {
+        Long userId = jwtUtil.getUserIdFromRefreshToken(refreshToken);
+        String redisRefreshToken = (String) redisUtil.get("refresh:" + userId);
+        if (!Sha256Util.hash(refreshToken).equals(redisRefreshToken)) {
+            throw new BusinessException("refresh token 不正确,请重新登陆");
+        }
+        String newAccessToken = jwtUtil.generateAccessToken(userId);
+        String newRefreshToken = jwtUtil.generateRefreshToken(userId);
+        redisUtil.set("refresh:" + userId, Sha256Util.hash(newRefreshToken), 7, TimeUnit.DAYS);
+        return LoginVO.builder()
+                .token(newAccessToken)
+                .refreshToken(newRefreshToken)
+                .userId(userId)
+                .build();
     }
 }

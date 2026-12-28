@@ -4,13 +4,14 @@ import com.videoz.auth.dto.LoginDTO;
 import com.videoz.auth.dto.RegisterDTO;
 import com.videoz.auth.service.AuthService;
 import com.videoz.auth.vo.LoginVO;
+import com.videoz.common.exception.BusinessException;
 import com.videoz.common.result.Result;
+import com.videoz.common.util.CookieUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 认证接口层（Controller）。
@@ -35,13 +36,26 @@ public class AuthController {
     private final AuthService authService;   // 依赖业务层，不依赖具体实现
 
     @PostMapping("/login")
-    public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto) {
-        return Result.success(authService.login(dto));   // 统一包装成 Result 返回
+    public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto, HttpServletResponse response) {
+        LoginVO vo = authService.login(dto);                       // 只调一次，复用 vo
+        CookieUtil.addRefreshCookie(response, vo.getRefreshToken());  // refresh token 写进 HttpOnly Cookie
+        return Result.success(vo);   // 统一包装成 Result 返回
     }
 
     @PostMapping("/register")
     public Result<Void> register(@Valid @RequestBody RegisterDTO dto) {
         authService.register(dto);
         return Result.success();   // 注册成功，无返回数据，用 Result<Void>
+    }
+
+    @PostMapping("/refresh")
+    public Result<LoginVO> refresh(HttpServletRequest request, HttpServletResponse response) {
+        String refreshToken = CookieUtil.getRefreshCookie(request);
+        if(refreshToken == null || refreshToken.isBlank()){
+            throw new BusinessException("未登录，请重新登录再试。");
+        }
+        LoginVO vo = authService.refresh(refreshToken);
+        CookieUtil.addRefreshCookie(response, vo.getRefreshToken());
+        return Result.success(vo);
     }
 }

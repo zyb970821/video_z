@@ -1,8 +1,8 @@
 package com.videoz.common.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.security.Key;
 import java.util.Date;
+import javax.crypto.SecretKey;
 
 /**
  * JWT 工具类：负责 Token 的生成、解析、校验。
@@ -35,17 +35,24 @@ public class JwtUtil {
     @Value("${videoz.jwt.secret}")
     private String secret;
 
-    @Value("${videoz.jwt.expire-hours}")
-    private long expireHours;
-
     @Value("${videoz.jwt.header}")
     private String header;
 
     @Value("${videoz.jwt.prefix}")
     private String prefix;
 
-    /** 签名密钥对象（由 secret 字符串转换而来） */
-    private Key key;
+    @Value("${videoz.jwt.access-expire-minutes}")
+    private long accessExpireMinutes;
+
+    @Value("${videoz.jwt.refresh-expire-days}")
+    private long refreshExpireDays;
+
+    /** token 类型常量：access / refresh */
+    public static final String TYPE_ACCESS = "access";
+    public static final String TYPE_REFRESH = "refresh";
+
+    /** 签名密钥对象（由 secret 字符串转换而来，HMAC 算法需用 SecretKey 类型） */
+    private SecretKey key;
 
     /**
      * @PostConstruct：Spring 在完成依赖注入后、Bean 使用前会自动调用一次该方法。
@@ -60,20 +67,55 @@ public class JwtUtil {
      * 生成 Token。
      * subject（主题）字段存放用户 ID，并设置签发时间和过期时间。
      */
-    public String generateToken(Long userId) {
-        Date now = new Date();
-        Date expire = new Date(now.getTime() + expireHours * 3600 * 1000);   // 过期时间 = 当前 + 有效期
-        return Jwts.builder()
-                .setSubject(String.valueOf(userId))   // 把用户 ID 放进 payload
-                .setIssuedAt(now)                     // 签发时间
-                .setExpiration(expire)                // 过期时间
-                .signWith(key, SignatureAlgorithm.HS256)  // 用密钥 + HS256 算法签名
-                .compact();                           // 拼成最终字符串
+    // access token：短时效（15 分钟），给业务接口鉴权用
+    public String generateAccessToken(Long userId) {
+        return buildToken(userId, accessExpireMinutes * 60 * 1000, TYPE_ACCESS);
     }
 
-    /** 从 Token 中解析出用户 ID（subject） */
-    public Long getUserId(String token) {
-        return Long.valueOf(parseClaims(token).getSubject());
+    // refresh token：长时效（7 天），专门用来换新 access
+    public String generateRefreshToken(Long userId) {
+        return buildToken(userId, refreshExpireDays * 24 * 3600 * 1000, TYPE_REFRESH);
+    }
+
+    // 公共的构建方法（避免两个方法重复代码）
+    private String buildToken(Long userId, long expireMillis, String type) {
+        Date now = new Date();
+        Date expire = new Date(now.getTime() + expireMillis);
+        return Jwts.builder()
+                .subject(String.valueOf(userId))
+                .claim("type", type)              // 加 type 字段区分
+                .issuedAt(now)
+                .expiration(expire)
+                .signWith(key)                    // 新版 API：算法由密钥自动推断
+                .compact();
+    }
+
+
+    /**
+     * 从 Access Token 中解析出用户 ID，并校验 type 必须为 access。
+     */
+    public Long getUserIdFromAccessToken(String token) {
+        return getUserId(token, TYPE_ACCESS);
+    }
+
+    /**
+     * 从 Refresh Token 中解析出用户 ID，并校验 type 必须为 refresh。
+     */
+    public Long getUserIdFromRefreshToken(String token) {
+        return getUserId(token, TYPE_REFRESH);
+    }
+
+    /**
+     * 解析 Token 并校验类型，返回用户 ID。
+     * 如果签名不对、过期、或 type 与期望不符，都会抛出异常，由调用方处理。
+     */
+    private Long getUserId(String token, String expectedType) {
+        Claims claims = parseClaims(token);
+        String type = claims.get("type", String.class);
+        if (!expectedType.equals(type)) {
+            throw new JwtException("token 类型不匹配");
+        }
+        return Long.valueOf(claims.getSubject());
     }
 
     /**
@@ -103,13 +145,13 @@ public class JwtUtil {
 
     /**
      * 解析 Token，拿到 payload 里的所有声明（Claims）。
-     * 如果签名不匹配或 Token 过期，会抛出异常，由调用方决定如何处理。
+     * 新版 API：verifyWith 指定密钥验签，parseSignedClaims 解析并校验，失败抛异常。
      */
     private Claims parseClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(key)          // 用同一个密钥验证签名
+        return Jwts.parser()
+                .verifyWith(key)            // 用同一个密钥验证签名
                 .build()
-                .parseClaimsJws(token)       // 解析并校验，失败抛异常
-                .getBody();                  // 返回 payload
+                .parseSignedClaims(token)   // 解析并校验，失败抛异常
+                .getPayload();              // 返回 payload
     }
 }
